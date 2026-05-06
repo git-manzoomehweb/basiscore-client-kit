@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>BasisCore API + DBSource + Print Template</title>
+  <link rel="icon" href="data:," />
+
+  <!--
+    Production template:
+    This template combines dbsource for categories and api for items.
+    Replace /db and /api/items with your real endpoints.
+  -->
+
+  <script>
+    const host = {
+      settings: {
+        'connection.web.callcommand': window.location.origin,
+        'connection.web.db': window.location.origin + '/db',
+        'default.call.verb': 'GET',
+        'default.source.verb': 'POST'
+      },
+      sources: {}
+    };
+  </script>
+
+  <script src="../runtime/basiscore-2.39.6.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7fb;
+      color: #172033;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    .hero,
+    .categories {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #667085;
+      line-height: 1.6;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .category {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #d7deea;
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: #172033;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .card p {
+      margin: 0;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .empty {
+      background: #fff;
+      border: 1px dashed #ccd3df;
+      border-radius: 16px;
+      padding: 24px;
+      color: #667085;
+    }
+
+    code {
+      background: #eef2f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1000px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>API + DBSource + Print Template</h1>
+      <p>
+        This template uses <code>dbsource</code> for categories and
+        <code>api</code> for item cards.
+      </p>
+    </section>
+
+    <basis core="dbsource" run="atclient" name="db.categories" source="db">
+      <member name="list" command="SELECT id, name, slug FROM categories" />
+    </basis>
+
+    <basis core="print" run="atclient" datamembername="db.categories.list">
+      <layout>
+        <script type="text/template">
+          <nav class="categories">@child</nav>
+        </script>
+      </layout>
+
+      <face>
+        <script type="text/template">
+          <a class="category" href="?category=@slug@">@name@</a>
+        </script>
+      </face>
+    </basis>
+
+    <basis core="api"
+           run="atclient"
+           name="api.items"
+           url="/api/items"
+           method="get">
+      <member name="list" />
+    </basis>
+
+    <basis core="print" run="atclient" datamembername="api.items.list">
+      <layout>
+        <script type="text/template">
+          <section class="grid">@child</section>
+        </script>
+      </layout>
+
+      <face>
+        <script type="text/template">
+          <article class="card">
+            <h2>@name@</h2>
+            <p>@description@</p>
+          </article>
+        </script>
+      </face>
+
+      <else-layout>
+        <script type="text/template">
+          <div class="empty">No items found.</div>
+        </script>
+      </else-layout>
+    </basis>
+  </main>
+</body>
+</html>

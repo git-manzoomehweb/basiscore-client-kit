@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BasisCore Example 01 — Print Basic</title>
+  <link rel="icon" href="data:," />
+
+  <!-- Demo only: mock must be loaded before BasisCore. -->
+  <script src="../../runtime/BasisCore_Mock_1.js"></script>
+
+  <script>
+    BasisCoreMock.route({
+      url: '/basic-products',
+      method: 'GET',
+      response: function () {
+        return BasisCoreMock.bc.api(
+          [
+            { id: 1, name: 'Wireless Headphones', price: 129, currency: 'USD' },
+            { id: 2, name: 'Mechanical Keyboard', price: 89, currency: 'USD' },
+            { id: 3, name: 'Portable Speaker', price: 59, currency: 'USD' }
+          ],
+          {
+            tableName: 'api.basic.products',
+            keyField: 'id'
+          }
+        );
+      }
+    });
+  </script>
+
+  <script>
+    const host = {
+      settings: {
+        'connection.web.callcommand': window.location.origin,
+        'default.call.verb': 'GET'
+      },
+      sources: {}
+    };
+  </script>
+
+  <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7fb;
+      color: #172033;
+    }
+
+    .page {
+      width: min(960px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    .hero {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #667085;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .price {
+      font-weight: 700;
+      color: #2563eb;
+    }
+
+    .empty {
+      background: #fff;
+      border: 1px dashed #ccd3df;
+      border-radius: 16px;
+      padding: 24px;
+      color: #667085;
+    }
+
+    code {
+      background: #eef2f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Example 01 — Basic Print</h1>
+      <p>
+        This example uses a small mocked API source and renders it with
+        <code>core="print"</code>. The focus is understanding
+        <code>layout</code>, <code>face</code>, <code>@child</code>, and
+        <code>@field@</code>.
+      </p>
+    </section>
+
+    <basis core="api"
+           run="atclient"
+           name="api.basic"
+           url="/basic-products"
+           method="get">
+      <member name="products" />
+    </basis>
+
+    <basis core="print" run="atclient" datamembername="api.basic.products">
+      <layout>
+        <script type="text/template">
+          <section class="grid">@child</section>
+        </script>
+      </layout>
+
+      <face>
+        <script type="text/template">
+          <article class="card">
+            <h2>@name@</h2>
+            <p class="price">@price@ @currency@</p>
+          </article>
+        </script>
+      </face>
+
+      <else-layout>
+        <script type="text/template">
+          <div class="empty">No products found.</div>
+        </script>
+      </else-layout>
+    </basis>
+  </main>
+
+  <script>
+    BasisCoreMock.panel({ title: 'Example 01 · Mock' });
+  </script>
+</body>
+</html>

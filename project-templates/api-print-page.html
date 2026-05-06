@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>BasisCore API + Print Template</title>
+  <link rel="icon" href="data:," />
+
+  <!--
+    Production template:
+    Replace /api/products with your real endpoint.
+    Your endpoint must return a BasisCore-shaped response.
+  -->
+
+  <script>
+    const host = {
+      settings: {
+        'connection.web.callcommand': window.location.origin,
+        'default.call.verb': 'GET',
+        'default.source.verb': 'POST'
+      },
+      sources: {}
+    };
+  </script>
+
+  <script src="../runtime/basiscore-2.39.6.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7fb;
+      color: #172033;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    .hero {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #667085;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+
+    .card p {
+      margin: 0;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .empty {
+      background: #fff;
+      border: 1px dashed #ccd3df;
+      border-radius: 16px;
+      padding: 24px;
+      color: #667085;
+    }
+
+    code {
+      background: #eef2f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1000px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>API + Print Template</h1>
+      <p>
+        This template loads data with <code>core="api"</code> and renders it
+        with <code>core="print"</code>.
+      </p>
+    </section>
+
+    <basis core="api"
+           run="atclient"
+           name="api.products"
+           url="/api/products"
+           method="get">
+      <member name="items" />
+    </basis>
+
+    <basis core="print" run="atclient" datamembername="api.products.items">
+      <layout>
+        <script type="text/template">
+          <section class="grid">@child</section>
+        </script>
+      </layout>
+
+      <face>
+        <script type="text/template">
+          <article class="card">
+            <h2>@name@</h2>
+            <p>@description@</p>
+          </article>
+        </script>
+      </face>
+
+      <else-layout>
+        <script type="text/template">
+          <div class="empty">No items found.</div>
+        </script>
+      </else-layout>
+    </basis>
+  </main>
+</body>
+</html>

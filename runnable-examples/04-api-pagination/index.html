@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BasisCore Example 04 — API Pagination</title>
+  <link rel="icon" href="data:," />
+
+  <!-- Demo only: mock must be loaded before BasisCore. -->
+  <script src="../../runtime/BasisCore_Mock_1.js"></script>
+
+  <script>
+    const URL_PARAMS = new URLSearchParams(location.search);
+    const URL_STATE = {
+      page: parseInt(URL_PARAMS.get('page') || '1', 10),
+      pageSize: 4
+    };
+
+    function buildPageHref(page) {
+      const q = new URLSearchParams();
+      if (page && page !== 1) {
+        q.set('page', page);
+      }
+
+      const value = q.toString();
+      return value ? '?' + value.replace(/&/g, '&amp;') : './';
+    }
+
+    BasisCoreMock.route({
+      url: '/paginated-products',
+      method: 'GET',
+      response: function (ctx) {
+        const page = parseInt(ctx.query.page || '1', 10);
+        const limit = parseInt(ctx.query._limit || '4', 10);
+        const allRows = BasisCoreMock.samples.products.slice();
+        const total = allRows.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const safePage = Math.min(Math.max(page, 1), totalPages);
+        const items = allRows.slice((safePage - 1) * limit, safePage * limit);
+
+        const pages = [];
+
+        for (let i = 1; i <= totalPages; i++) {
+          pages.push({
+            number: i,
+            href: buildPageHref(i),
+            currentClass: i === safePage ? 'is-current' : ''
+          });
+        }
+
+        const meta = [{
+          page: safePage,
+          totalPages: totalPages,
+          total: total,
+          firstResult: total === 0 ? 0 : ((safePage - 1) * limit) + 1,
+          lastResult: Math.min(safePage * limit, total),
+          prevHref: safePage > 1 ? buildPageHref(safePage - 1) : '#',
+          nextHref: safePage < totalPages ? buildPageHref(safePage + 1) : '#',
+          prevClass: safePage > 1 ? '' : 'is-disabled',
+          nextClass: safePage < totalPages ? '' : 'is-disabled'
+        }];
+
+        return BasisCoreMock.bc.apiMulti([
+          { tableName: 'api.paginated.items', rows: items, keyField: 'id' },
+          { tableName: 'api.paginated.pages', rows: pages, keyField: 'number' },
+          { tableName: 'api.paginated.meta', rows: meta, keyField: 'page' }
+        ]);
+      }
+    });
+  </script>
+
+  <script>
+    const host = {
+      settings: {
+        'connection.web.callcommand': window.location.origin,
+        'default.call.verb': 'GET'
+      },
+      sources: {}
+    };
+  </script>
+
+  <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7fb;
+      color: #172033;
+    }
+
+    .page {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    .hero,
+    .toolbar,
+    .pagination {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1,
+    .toolbar h2 {
+      margin: 0 0 8px;
+    }
+
+    .hero p,
+    .toolbar p {
+      margin: 0;
+      color: #667085;
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .card p {
+      margin: 0;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .price {
+      display: block;
+      margin-top: 12px;
+      color: #2563eb;
+      font-weight: 800;
+    }
+
+    .pagination {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .pages {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .page-btn {
+      min-width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #d7deea;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #172033;
+      background: #fff;
+      font-weight: 700;
+    }
+
+    .page-btn.is-current {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+      pointer-events: none;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .nav-row a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .nav-row a.is-disabled {
+      color: #c5ccd8;
+      pointer-events: none;
+    }
+
+    code {
+      background: #eef2f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1000px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Example 04 — API Pagination</h1>
+      <p>
+        This example uses one <code>core="api"</code> command that returns
+        three sources: items, pages, and meta.
+      </p>
+    </section>
+
+    <basis core="api"
+           id="paginated-products-api"
+           run="atclient"
+           name="api.paginated"
+           url="/paginated-products"
+           method="get">
+      <member name="items" />
+      <member name="pages" />
+      <member name="meta" />
+    </basis>
+
+    <script>
+      (function () {
+        const cmd = document.getElementById('paginated-products-api');
+        const qs = new URLSearchParams();
+
+        qs.set('page', URL_STATE.page);
+        qs.set('_limit', URL_STATE.pageSize);
+
+        cmd.setAttribute('url', '/paginated-products?' + qs.toString());
+      })();
+    </script>
+
+    <basis core="print" run="atclient" datamembername="api.paginated.meta">
+      <face>
+        <script type="text/template">
+          <section class="toolbar">
+            <h2>Products</h2>
+            <p>Showing @firstResult@–@lastResult@ of @total@ · Page @page@ of @totalPages@</p>
+          </section>
+        </script>
+      </face>
+    </basis>
+
+    <basis core="print" run="atclient" datamembername="api.paginated.items">
+      <layout>
+        <script type="text/template">
+          <section class="grid">@child</section>
+        </script>
+      </layout>
+
+      <face>
+        <script type="text/template">
+          <article class="card">
+            <h3>@name@</h3>
+            <p>@brand@ · @category@</p>
+            <span class="price">@price@ @currency@</span>
+          </article>
+        </script>
+      </face>
+    </basis>
+
+    <section class="pagination">
+      <basis core="print" run="atclient" datamembername="api.paginated.pages">
+        <layout>
+          <script type="text/template">
+            <div class="pages">@child</div>
+          </script>
+        </layout>
+
+        <face>
+          <script type="text/template">
+            <a class="page-btn @currentClass@" href="@href@">@number@</a>
+          </script>
+        </face>
+      </basis>
+
+      <basis core="print" run="atclient" datamembername="api.paginated.meta">
+        <face>
+          <script type="text/template">
+            <div class="nav-row">
+              <a class="@prevClass@" href="@prevHref@">Previous</a>
+              <span>@firstResult@–@lastResult@ of @total@</span>
+              <a class="@nextClass@" href="@nextHref@">Next</a>
+            </div>
+          </script>
+        </face>
+      </basis>
+    </section>
+  </main>
+
+  <script>
+    BasisCoreMock.panel({ title: 'Example 04 · Mock' });
+  </script>
+</body>
+</html>

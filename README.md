@@ -1,93 +1,190 @@
-# basiscore-client-kit
+# BasisCore Client Kit
 
+This repository is a learning and coding reference for **BasisCore Client v2.39.6**.
 
+The goal of this kit is to help developers and AI assistants learn, understand, and generate correct BasisCore Client code.
 
-## Getting started
+## Purpose
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+This project provides:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- BasisCore Client documentation
+- JSONL training/example files
+- Runtime files for local testing
+- Mock backend tools for demos
+- Runnable HTML examples
+- Project templates for new BasisCore pages
 
-## Add your files
+## Repository Structure
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```txt
+basiscore-client-kit/
+├── README.md
+├── AI-INSTRUCTIONS.md
+├── LEARNING-PATH.md
+│
+├── docs/
+│   └── client-docs/
+│
+├── examples-bank/
+│   └── tune-jsonl/
+│
+├── runtime/
+│   ├── basiscore-2.39.6.min.js
+│   ├── BasisCore_Mock_1.js
+│   └── BasisCore_Mock_1.md
+│
+├── runnable-examples/
+│
+└── project-templates/
 ```
-cd existing_repo
-git remote add origin http://gitlab.local/front/basiscore-client-kit.git
-git branch -M main
-git push -uf origin main
+
+## Main Parts
+
+### 1. `docs/client-docs`
+
+This folder contains the main BasisCore Client documentation.
+
+Use this folder as the **source of truth** for:
+
+- BasisCore commands
+- Attributes
+- Host configuration
+- Binding syntax
+- Run modes
+- API command
+- DBSource command
+- Print command
+- Callback command
+- Schema
+- Forms
+- Components
+- Triggers
+- Source propagation
+
+### 2. `examples-bank/tune-jsonl`
+
+This folder contains JSONL example files.
+
+Each `.jsonl` file contains training examples.
+
+Each line usually includes:
+
+- a user request
+- an assistant answer
+- a complete or partial BasisCore code example
+
+These files are used as an **example bank**.
+
+They are not runtime files and should not be loaded directly in the browser.
+
+Use them to find similar coding patterns and examples.
+
+### 3. `runtime`
+
+This folder contains files required for local demos and testing.
+
+Important files:
+
+- `basiscore-2.39.6.min.js`
+  - The actual BasisCore Client runtime file.
+
+- `BasisCore_Mock_1.js`
+  - A JavaScript mock backend for local demos and training.
+  - It intercepts `fetch` requests and returns mock BasisCore-shaped responses.
+
+- `BasisCore_Mock_1.md`
+  - Documentation for the mock layer.
+
+### 4. `runnable-examples`
+
+This folder contains complete runnable HTML examples.
+
+These examples are useful for:
+
+- learning BasisCore step by step
+- testing commands locally
+- understanding real usage patterns
+- showing BasisCore behavior to new developers
+
+### 5. `project-templates`
+
+This folder contains starter templates for new BasisCore pages.
+
+Use these when starting a new page or feature.
+
+## Source Priority
+
+When using this repository:
+
+1. `docs/client-docs` is the main source of truth.
+2. `examples-bank/tune-jsonl` is the example bank.
+3. `runtime/BasisCore_Mock_1.js` is only for local demos and testing.
+4. If documentation and examples conflict, follow the documentation.
+
+## Important Concepts
+
+Real BasisCore commands are HTML tags like:
+
+```html
+<basis core="api">
+<basis core="dbsource">
+<basis core="print">
+<basis core="callback">
+<basis core="component">
 ```
 
-## Integrate with your tools
+Mock helpers are JavaScript functions like:
 
-- [ ] [Set up project integrations](http://gitlab.local/front/basiscore-client-kit/-/settings/integrations)
+```js
+BasisCoreMock.route()
+BasisCoreMock.bc.api()
+BasisCoreMock.bc.apiMulti()
+BasisCoreMock.bcResource()
+```
 
-## Collaborate with your team
+Mock helpers are **not** BasisCore commands.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+They are only used to simulate backend responses in local demos.
 
-## Test and Deploy
+## Production Rule
 
-Use the built-in continuous integration in GitLab.
+Do not use `BasisCore_Mock_1.js` in production.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+For production:
 
-***
+- remove mock scripts
+- remove mock route definitions
+- connect BasisCore commands to real backend endpoints
+- make sure backend responses follow the BasisCore response shape
 
-# Editing this README
+## How To Use This Kit With AI
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+When giving this repository to an AI assistant, say:
 
-## Suggestions for a good README
+```txt
+This repository is my BasisCore Client v2.39.6 reference.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Use:
+- docs/client-docs as the main documentation
+- examples-bank/tune-jsonl as the example bank
+- runtime only for local demo/testing
 
-## Name
-Choose a self-explaining name for your project.
+Before generating code:
+1. Read the relevant docs.
+2. Search for similar examples in tune-jsonl.
+3. Generate new code based on the docs and examples.
+4. Clearly separate production BasisCore code from mock/demo code.
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Recommended Learning Order
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. Understand the basic idea of BasisCore Client.
+2. Learn `core="print"`.
+3. Learn `core="api"`.
+4. Learn `core="dbsource"`.
+5. Learn host configuration.
+6. Learn callbacks and triggers.
+7. Learn forms, schema, components, and advanced features.
+8. Run the examples.
+9. Build a real page.

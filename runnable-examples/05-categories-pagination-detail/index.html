@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BasisCore Example 05 — Categories, Pagination, Detail</title>
+  <link rel="icon" href="data:," />
+
+  <!-- Demo only: mock must be loaded before BasisCore. -->
+  <script src="../../runtime/BasisCore_Mock_1.js"></script>
+
+  <script>
+    const URL_PARAMS = new URLSearchParams(location.search);
+
+    const URL_STATE = {
+      category: URL_PARAMS.get('category') || '',
+      page: parseInt(URL_PARAMS.get('page') || '1', 10),
+      detail: URL_PARAMS.get('detail') || null,
+      pageSize: 4
+    };
+
+    function buildHref(overrides) {
+      const out = new URLSearchParams();
+
+      const merge = Object.assign(
+        {
+          category: URL_STATE.category,
+          page: URL_STATE.page,
+          detail: URL_STATE.detail
+        },
+        overrides || {}
+      );
+
+      if (merge.category) {
+        out.set('category', merge.category);
+      }
+
+      if (merge.page && merge.page !== 1) {
+        out.set('page', merge.page);
+      }
+
+      if (merge.detail) {
+        out.set('detail', merge.detail);
+      }
+
+      const value = out.toString();
+
+      return value ? '?' + value.replace(/&/g, '&amp;') : './';
+    }
+
+    window.__buildExampleHref = buildHref;
+  </script>
+
+  <script>
+    BasisCoreMock.route({
+      url: '/catalog-products',
+      method: 'GET',
+      response: function (ctx) {
+        const category = ctx.query.category || '';
+        const page = parseInt(ctx.query.page || '1', 10);
+        const limit = parseInt(ctx.query._limit || '4', 10);
+
+        let rows = BasisCoreMock.samples.products.slice();
+
+        if (category) {
+          rows = rows.filter(function (product) {
+            return product.category.toLowerCase() === category.toLowerCase();
+          });
+        }
+
+        const total = rows.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const safePage = Math.min(Math.max(page, 1), totalPages);
+        const items = rows.slice((safePage - 1) * limit, safePage * limit);
+
+        const pages = [];
+
+        for (let i = 1; i <= totalPages; i++) {
+          pages.push({
+            number: i,
+            href: window.__buildExampleHref({ page: i, detail: null }),
+            currentClass: i === safePage ? 'is-current' : ''
+          });
+        }
+
+        const meta = [{
+          category: category || 'All',
+          page: safePage,
+          totalPages: totalPages,
+          total: total,
+          firstResult: total === 0 ? 0 : ((safePage - 1) * limit) + 1,
+          lastResult: Math.min(safePage * limit, total),
+          prevHref: safePage > 1 ? window.__buildExampleHref({ page: safePage - 1, detail: null }) : '#',
+          nextHref: safePage < totalPages ? window.__buildExampleHref({ page: safePage + 1, detail: null }) : '#',
+          prevClass: safePage > 1 ? '' : 'is-disabled',
+          nextClass: safePage < totalPages ? '' : 'is-disabled'
+        }];
+
+        const decoratedItems = items.map(function (product) {
+          return Object.assign({}, product, {
+            detailHref: window.__buildExampleHref({ detail: product.id })
+          });
+        });
+
+        return BasisCoreMock.bc.apiMulti([
+          { tableName: 'api.catalog.items', rows: decoratedItems, keyField: 'id' },
+          { tableName: 'api.catalog.pages', rows: pages, keyField: 'number' },
+          { tableName: 'api.catalog.meta', rows: meta, keyField: 'page' }
+        ]);
+      }
+    });
+
+    BasisCoreMock.route({
+      url: '/db',
+      method: 'POST',
+      bodyMatch: /SELECT.+FROM\s+categories/i,
+      response: function () {
+        const counts = {};
+
+        BasisCoreMock.samples.products.forEach(function (product) {
+          counts[product.category] = (counts[product.category] || 0) + 1;
+        });
+
+        const rows = BasisCoreMock.samples.categories
+          .filter(function (category) {
+            return counts[category.name] > 0;
+          })
+          .map(function (category) {
+            return {
+              id: category.id,
+              name: category.name,
+              icon: category.icon,
+              productCount: counts[category.name] || 0,
+              href: window.__buildExampleHref({ category: category.name, page: 1, detail: null }),
+              currentClass: category.name === URL_STATE.category ? 'is-current' : ''
+            };
+          });
+
+        rows.unshift({
+          id: 0,
+          name: 'All',
+          icon: '✦',
+          productCount: BasisCoreMock.samples.products.length,
+          href: window.__buildExampleHref({ category: '', page: 1, detail: null }),
+          currentClass: URL_STATE.category ? '' : 'is-current'
+        });
+
+        return BasisCoreMock.bc.api(rows, {
+          tableName: 'db.catalog.categories',
+          keyField: 'id'
+        });
+      }
+    });
+
+    BasisCoreMock.route({
+      url: '/db',
+      method: 'POST',
+      bodyMatch: /FROM\s+products\s+WHERE/i,
+      response: function (ctx) {
+        const sql = (ctx.bodyJSON && ctx.bodyJSON.command) || ctx.body || '';
+        const match = /id\s*=\s*(\d+)/i.exec(sql);
+        const id = match ? parseInt(match[1], 10) : null;
+
+        const found = BasisCoreMock.samples.products.find(function (product) {
+          return product.id === id;
+        });
+
+        const rows = found ? [
+          Object.assign({}, found, {
+            closeHref: window.__buildExampleHref({ detail: null })
+          })
+        ] : [];
+
+        return BasisCoreMock.bc.api(rows, {
+          tableName: 'db.product.detail',
+          keyField: 'id'
+        });
+      }
+    });
+  </script>
+
+  <script>
+    const host = {
+      settings: {
+        'connection.web.callcommand': window.location.origin,
+        'connection.web.db': window.location.origin + '/db',
+        'default.call.verb': 'GET',
+        'default.source.verb': 'POST'
+      },
+      sources: {}
+    };
+  </script>
+
+  <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7fb;
+      color: #172033;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    .hero,
+    .categories,
+    .toolbar,
+    .pagination {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1,
+    .toolbar h2 {
+      margin: 0 0 8px;
+    }
+
+    .hero p,
+    .toolbar p {
+      margin: 0;
+      color: #667085;
+      line-height: 1.6;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: 1px solid #d7deea;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #172033;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .category-pill.is-current {
+      color: #fff;
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .count {
+      opacity: 0.75;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .product-card {
+      display: block;
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 18px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .product-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #eef2f8;
+    }
+
+    .product-body {
+      padding: 14px;
+    }
+
+    .product-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .meta {
+      margin: 0 0 12px;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid #eef2f8;
+      padding-top: 12px;
+      font-size: 13px;
+    }
+
+    .price {
+      color: #2563eb;
+      font-weight: 800;
+    }
+
+    .pagination {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .pages {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .page-btn {
+      min-width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #d7deea;
+      border-radius: 10px;
+      color: #172033;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .page-btn.is-current {
+      color: #fff;
+      background: #2563eb;
+      border-color: #2563eb;
+      pointer-events: none;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .nav-row a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .nav-row a.is-disabled {
+      color: #c5ccd8;
+      pointer-events: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .modal {
+      width: min(640px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: #fff;
+      border-radius: 22px;
+      border: 1px solid #e4e8f0;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal img {
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .modal-body h2 {
+      margin: 0 0 6px;
+    }
+
+    .modal-body p {
+      margin: 0 0 16px;
+      color: #667085;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-field {
+      border-bottom: 1px dashed #d7deea;
+      padding-bottom: 10px;
+      color: #667085;
+      font-size: 13px;
+    }
+
+    .modal-field strong {
+      display: block;
+      color: #172033;
+      font-size: 15px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .button {
+      display: inline-flex;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      background: #fff;
+      border: 1px dashed #ccd3df;
+      border-radius: 16px;
+      padding: 24px;
+      color: #667085;
+    }
+
+    code {
+      background: #eef2f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 1000px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid,
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Example 05 — Categories, Pagination, Detail</h1>
+      <p>
+        This example combines <code>dbsource</code>, <code>api</code>,
+        <code>print</code>, URL state, pagination, category filters, and a
+        detail modal.
+      </p>
+    </section>
+
+    <basis core="dbsource" run="atclient" name="db.catalog" source="db">
+      <member name="categories" command="SELECT id, name, icon FROM categories" />
+    </basis>
+
+    <basis core="print" run="atclient" datamembername="db.catalog.categories">
+      <layout>
+        <script type="text/template">
+          <nav class="categories">@child</nav>
+        </script>
+      </layout>
+
+      <face>
+        <script type="text/template">
+          <a class="category-pill @currentClass@" href="@href@">
+            <span>@icon@</span>
+            <span>@name@</span>
+            <span class="count">@productCount@</span>
+          </a>
+        </script>
+      </face>
+    </basis>
+
+    <basis core="api"
+           id="catalog-products-api"
+           run="atclient"
+           name="api.catalog"
+           url="/catalog-products"
+           method="get">
+      <member name="items" />
+      <member name="pages" />
+      <member name="meta" />
+    </basis>
+
+    <script>
+      (function () {
+        const cmd = document.getElementById('catalog-products-api');
+        const qs = new URLSearchParams();
+
+        if (URL_STATE.category) {
+          qs.set('category', URL_STATE.category);
+        }
+
+        qs.set('page', URL_STATE.page);
+        qs.set('_limit', URL_STATE.pageSize);
+
+        cmd.setAttribute('url', '/catalog-products?' + qs.toString());
+      })();
+    </script>
+
+    <basis core="print" run="atclient" datamembername="api.catalog.meta">
+      <face>
+        <script type="text/template">
+          <section class="toolbar">
+            <h2>Catalog · @category@</h2>
+            <p>Showing @firstResult@–@lastResult@ of @total@ · Page @page@ of @totalPages@</p>
+          </section>
+        </script>
+      </face>
+    </basis>
+
+    <basis core="print" run="atclient" datamembername="api.catalog.items">
+      <layout>
+        <script type="text/template">
+          <section class="grid">@child</section>
+        </script>
+      </layout>
+
+      <face>
+        <script type="text/template">
+          <a class="product-card" href="@detailHref@">
+            <img src="@imageUrl@" alt="@name@" />
+            <div class="product-body">
+              <h3>@name@</h3>
+              <p class="meta">@brand@ · @category@</p>
+              <div class="row">
+                <span class="price">@price@ @currency@</span>
+                <span>★ @rating@</span>
+              </div>
+            </div>
+          </a>
+        </script>
+      </face>
+
+      <else-layout>
+        <script type="text/template">
+          <section class="grid">
+            <div class="empty">No products found for this category.</div>
+          </section>
+        </script>
+      </else-layout>
+    </basis>
+
+    <section class="pagination">
+      <basis core="print" run="atclient" datamembername="api.catalog.pages">
+        <layout>
+          <script type="text/template">
+            <div class="pages">@child</div>
+          </script>
+        </layout>
+
+        <face>
+          <script type="text/template">
+            <a class="page-btn @currentClass@" href="@href@">@number@</a>
+          </script>
+        </face>
+      </basis>
+
+      <basis core="print" run="atclient" datamembername="api.catalog.meta">
+        <face>
+          <script type="text/template">
+            <div class="nav-row">
+              <a class="@prevClass@" href="@prevHref@">Previous</a>
+              <span>@firstResult@–@lastResult@ of @total@</span>
+              <a class="@nextClass@" href="@nextHref@">Next</a>
+            </div>
+          </script>
+        </face>
+      </basis>
+    </section>
+
+    <div id="detail-mount"></div>
+
+    <script>
+      if (URL_STATE.detail) {
+        const id = parseInt(URL_STATE.detail, 10);
+
+        if (Number.isFinite(id)) {
+          document.getElementById('detail-mount').innerHTML = `
+            <basis core="dbsource" run="atclient" name="db.product" source="db">
+              <member name="detail" command="SELECT * FROM products WHERE id = ${id}" />
+            </basis>
+
+            <basis core="print" run="atclient" datamembername="db.product.detail">
+              <face>
+                <script type="text/template">
+                  <a class="modal-backdrop" href="@closeHref@" aria-label="Close detail">
+                    <article class="modal" onclick="event.stopPropagation()">
+                      <img src="@imageUrl@" alt="@name@" />
+                      <div class="modal-body">
+                        <h2>@name@</h2>
+                        <p>@brand@ · @category@ · SKU @sku@</p>
+
+                        <div class="modal-grid">
+                          <div class="modal-field">
+                            <strong>@price@ @currency@</strong>
+                            Price
+                          </div>
+                          <div class="modal-field">
+                            <strong>★ @rating@</strong>
+                            Rating
+                          </div>
+                          <div class="modal-field">
+                            <strong>@stock@</strong>
+                            Stock
+                          </div>
+                          <div class="modal-field">
+                            <strong>@releaseDate@</strong>
+                            Release date
+                          </div>
+                        </div>
+
+                        <div class="modal-actions">
+                          <a class="button" href="@closeHref@">Close</a>
+                        </div>
+                      </div>
+                    </article>
+                  </a>
+                <\/script>
+              </face>
+
+              <else-layout>
+                <script type="text/template">
+                  <a class="modal-backdrop" href="./">
+                    <article class="modal">
+                      <div class="modal-body">
+                        <h2>Product not found</h2>
+                        <p>No product matches this id.</p>
+                        <div class="modal-actions">
+                          <a class="button" href="./">Back to catalog</a>
+                        </div>
+                      </div>
+                    </article>
+                  </a>
+                <\/script>
+              </else-layout>
+            </basis>
+          `;
+        }
+      }
+    </script>
+  </main>
+
+  <script>
+    BasisCoreMock.panel({ title: 'Example 05 · Mock' });
+  </script>
+</body>
+</html>

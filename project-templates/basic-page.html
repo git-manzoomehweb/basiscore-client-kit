@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>BasisCore Basic Page</title>
+  <link rel="icon" href="data:," />
+
+  <!--
+    Production template:
+    This file loads only the BasisCore Client runtime.
+    It does not use BasisCore_Mock_1.js.
+  -->
+
+  <script>
+    const host = {
+      settings: {
+        'connection.web.callcommand': window.location.origin,
+        'default.call.verb': 'GET',
+        'default.source.verb': 'POST'
+      },
+      sources: {}
+    };
+  </script>
+
+  <script src="../runtime/basiscore-2.39.6.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f6f7fb;
+      color: #172033;
+    }
+
+    .page {
+      width: min(960px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e4e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    code {
+      background: #eef2f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <h1>BasisCore Basic Page</h1>
+      <p>
+        Start from this file when you need a clean BasisCore page with
+        host configuration and runtime loading.
+      </p>
+
+      <!-- Add your BasisCore commands here. -->
+    </section>
+  </main>
+</body>
+</html>
