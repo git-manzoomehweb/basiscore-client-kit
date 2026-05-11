@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Specs — BasisCore view example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0
+        }
+
+        .shell {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            overflow: hidden
+        }
+
+        .section-title {
+            background: #f8fafc;
+            padding: 14px 18px;
+            font-weight: 700
+        }
+
+        .section-body {
+            padding: 14px 18px
+        }
+
+        .row {
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd
+        }
+
+        .row:last-child {
+            border-bottom: 0
+        }
+    </style>
+    <script>
+        const host = {
+            sources: {
+                "inlineSource.specs11": [
+
+                    {
+                        "specGroup": 1,
+                        "groupTitle": "Display",
+                        "value": "1920×1080 resolution",
+                        "priority": "high",
+                        "prpid": 345
+                    },
+                    {
+                        "specGroup": 2,
+                        "groupTitle": "Processor",
+                        "value": "8-core CPU",
+                        "priority": "normal",
+                        "prpid": 410
+                    },
+                    {
+                        "specGroup": 3,
+                        "groupTitle": "Processor",
+                        "value": "Turbo boost supported",
+                        "priority": "normal",
+                        "prpid": 410
+                    }
+                    ,
+                    {
+                        "specGroup": 4,
+                        "groupTitle": "Processor",
+                        "value": "Turbo boost supported",
+                        "priority": "normal",
+                        "prpid": 410
+                    }
+                    ,
+                    {
+                        "specGroup": 5,
+                        "groupTitle": "Processor",
+                        "value": "Turbo boost supported",
+                        "priority": "normal",
+                        "prpid": 410
+                    }
+                    ,
+                    {
+                        "specGroup": 6,
+                        "groupTitle": "Processor",
+                        "value": "Turbo boost supported",
+                        "priority": "normal",
+                        "prpid": 410
+                    }
+                    ,
+                    {
+                        "specGroup": 7,
+                        "groupTitle": "Processor",
+                        "value": "Turbo boost supported",
+                        "priority": "normal",
+                        "prpid": 410
+                    }
+                ]
+            }
+        };
+    </script>
+    <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+</head>
+<!doctype html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Product Specs — BasisCore view example</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0
+        }
+
+        .shell {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            overflow: hidden
+        }
+
+        .section-title {
+            background: #f8fafc;
+            padding: 14px 18px;
+            font-weight: 700
+        }
+
+        .section-body {
+            padding: 14px 18px
+        }
+
+        .row {
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd
+        }
+
+        .row:last-child {
+            border-bottom: 0
+        }
+    </style>
+    <script>
+        const host = {
+            sources: {
+                "inlineSource.specs11": [
+                    {
+                        "specGroup": 1,
+                        "groupTitle": "Display",
+                        "value": "1920×1080 resolution",
+                        "priority": "high",
+                        "prpid": 345
+                    },
+                    {
+                        "specGroup": 2,
+                        "groupTitle": "Processor",
+                        "value": "8-core CPU",
+                        "priority": "normal",
+                        "prpid": 410
+                    },
+                    {
+                        "specGroup": 2,
+                        "groupTitle": "Processor",
+                        "value": "Turbo boost supported",
+                        "priority": "normal",
+                        "prpid": 410
+                    },
+                    {
+                        "specGroup": 3,
+                        "groupTitle": "Processor",
+                        "value": "Turbo boost supported",
+                        "priority": "normal",
+                        "prpid": 410
+                    }
+                ]
+            }
+        };
+    </script>
+    <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+</head>
+
+<body>
+    <main class="container">
+        <h1>Product Specs</h1>
+        <div class="grid">
+            <basis core="view" groupcol="specGroup" datamembername="inlineSource.specs11" run="atclient">
+                <face >
+                    <article class="panel">
+                        <h2>@groupTitle@</h2>
+                        <h2>@value@</h2>
+                        <h2>@priority@</h2>
+                        <h2>@prpid@</h2>
+                    </article>
+                </face>
+            </basis>
+        </div>
+    </main>
+</body>
+
+</html>
+
+</html>

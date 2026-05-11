@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سرفصل دوره</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f6f8fb;
+      color: #1f2937;
+    }
+
+    .shell {
+      max-width: 980px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid #ddd;
+      overflow: hidden;
+    }
+
+    .section-title {
+      background: #f8fafc;
+      padding: 14px 18px;
+      font-weight: 700;
+    }
+
+    .section-body {
+      padding: 14px 18px;
+    }
+
+    .row {
+      padding: 8px 0;
+      border-bottom: 1px dashed #ddd;
+    }
+
+    .row:last-child {
+      border-bottom: 0;
+    }
+
+    .high-priority {
+      background-color: #ffeddd;
+      border-left: 5px solid red;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #ccc;
+      font-size: 16px;
+    }
+  </style>
+  <script>
+    const host = {
+      sources: {
+        "inlineSource.course4": [
+          {
+            "moduleId": 1,
+            "module": "Introduction",
+            "lesson": "Install files",
+            "priority": "high",
+            "prpid": 345
+          },
+          {
+            "moduleId": 1,
+            "module": "Introduction",
+            "lesson": "Define host object",
+            "priority": "high",
+            "prpid": 345
+          },
+          {
+            "moduleId": 2,
+            "module": "View Command",
+            "lesson": "Group rows",
+            "priority": "normal",
+            "prpid": 410
+          },
+          {
+            "moduleId": 2,
+            "module": "View Command",
+            "lesson": "Render @child content",
+            "priority": "normal",
+            "prpid": 410
+          }
+        ]
+      }
+    };
+  </script>
+
+  <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+</head>
+
+<body>
+  <main class="shell">
+    <!-- groupcol="moduleId" groups flat rows into parent/child sections. -->
+    <h1>سرفصل دوره</h1>
+    <basis core="tree" datamembername="inlineSource.course4" groupcol="moduleId" run="atclient" processRenderedContent="true">
+        <face level="1">
+          <section class="section" data-priority="high">
+            <div class="section-title">⭐ @module@</div>
+            <div class="section-body">@child</div>
+          </section>
+        </face>
+
+        <face level="2">
+          <div class="row">@lesson@</div>
+        </face>
+    </basis>
+  </main>
+</body>
+
+</html>

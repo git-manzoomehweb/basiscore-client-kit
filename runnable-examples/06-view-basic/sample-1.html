@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سوالات متداول — BasisCore view example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f6f8fb;
+      color: #1f2937
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 40px auto;
+      padding: 0 20px
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .05)
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 0 0 20px
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin: 0 0 10px
+    }
+
+    .child {
+      margin: 0;
+      padding-left: 20px
+    }
+
+    .child li {
+      margin: 6px 0
+    }
+
+    .high-priority {
+      background-color: #ffeddd;
+      border-left: 5px solid red;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #ccc;
+      font-size: 16px;
+    }
+  </style>
+  <script>
+    const host = {
+      sources: {
+        "inlineSource.faqByPrpid0": [
+          {
+            "questionId": 1,
+            "question": "What is BasisCore?",
+            "answer": "A declarative rendering framework.",
+            "priority": "high",
+            "prpid": 345
+          },
+          {
+            "questionId": 2,
+            "question": "What is BasisCore?",
+            "answer": "It connects sources, commands, and faces.",
+            "priority": "high",
+            "prpid": 345
+          },
+          {
+            "questionId": 3,
+            "question": "What is BasisCore?",
+            "answer": "Additional faq detail rendered as another level 2 item.",
+            "priority": "normal",
+            "prpid": 345
+          },
+          {
+            "questionId": 4,
+            "question": "How does view work?",
+            "answer": "It groups flat rows and renders parent/child output.",
+            "priority": "normal",
+            "prpid": 410
+          },
+          {
+            "questionId": 5,
+            "question": "How does view work?",
+            "answer": "The parent face uses @child for nested rows.",
+            "priority": "normal",
+            "prpid": 410
+          }
+        ]
+      }
+    };
+  </script>
+
+  <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+</head>
+
+<body>
+  <main class="wrap">
+    <h1>FAQ</h1>
+    <basis core="view" datamembername="inlineSource.faqByPrpid0" groupcol="questionId" run="atclient">
+
+      <layout>
+        @child
+      </layout>
+
+      <else-layout>
+        <div class="empty-state">هیچ رکوردی برای سوالات متداول موجود نیست.</div>
+      </else-layout>
+
+      <face>
+        <script type="text/template">
+          <article class="card" >
+            <h2>@question@</h2>
+            <ul class="child">
+              <li>@answer@</li>
+            </ul>
+          </article>
+        </script>
+      </face>
+
+    </basis>
+  </main>
+</body>
+
+</html>
