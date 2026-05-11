@@ -137,6 +137,7 @@
       { code: 'AU', name: 'Australia',          capital: 'Canberra',         currency: 'AUD', region: 'Oceania',   population:  26000000 }
     ],
 
+
     /* --- tasks: kanban-style --------------------------------------------- */
     tasks: [
       { id: 1,  title: 'Design new landing page hero',    description: 'High-impact hero for the spring campaign.',                                priority: 'high',   status: 'in-progress', assigneeId: 5, assigneeName: 'Fatima Al-Qasimi', dueDate: '2026-05-05', tags: ['design','marketing'],  createdAt: '2026-04-20T10:00:00Z' },
@@ -149,9 +150,520 @@
       { id: 8,  title: 'Update privacy policy',           description: 'Reflect new data retention rules per EU directive.',                       priority: 'high',   status: 'in-review',   assigneeId: 3, assigneeName: 'Amelia Singh',     dueDate: '2026-05-08', tags: ['legal','compliance'],   createdAt: '2026-04-26T16:30:00Z' },
       { id: 9,  title: 'Investigate flaky checkout test', description: 'Test fails ~10% of CI runs. Reproduce locally.',                            priority: 'medium', status: 'todo',        assigneeId: 6, assigneeName: 'Lucas Oliveira',   dueDate: '2026-05-04', tags: ['bug','testing'],        createdAt: '2026-04-28T10:10:00Z' },
       { id: 10, title: 'Onboard new hire (May)',          description: 'Prep accounts, schedule intro 1:1s, share runbook.',                       priority: 'low',    status: 'todo',        assigneeId: 7, assigneeName: 'Nora Bergström',   dueDate: '2026-05-10', tags: ['hr','onboarding'],      createdAt: '2026-04-27T15:00:00Z' }
-    ]
+    ],
+     /* --- summerFruits ------------------------------------------------------- */
+    summerFruits : [
+  {
+    code: 'WM',
+    name: 'Watermelon',
+    icon: '🍉',
+    color: 'Green / Red',
+    taste: 'Sweet & Refreshing',
+    origin: 'Africa',
+    season: 'Summer',
+    calories_per_100g: 30,
+    water_content_percent: 91,
+    vitamins: ['Vitamin C', 'Vitamin A'],
+    minerals: ['Potassium', 'Magnesium'],
+    average_weight_kg: 9,
+    is_seedless_common: true
+  },
+  {
+    code: 'MN',
+    name: 'Mango',
+    icon: '🥭',
+    color: 'Yellow / Orange',
+    taste: 'Sweet & Tropical',
+    origin: 'South Asia',
+    season: 'Late Spring - Summer',
+    calories_per_100g: 60,
+    water_content_percent: 83,
+    vitamins: ['Vitamin C', 'Vitamin A', 'Vitamin E'],
+    minerals: ['Potassium', 'Copper'],
+    average_weight_kg: 0.3,
+    is_seedless_common: false
+  },
+  {
+    code: 'PC',
+    name: 'Peach',
+    icon: '🍑',
+    color: 'Orange / Pink',
+    taste: 'Sweet & Juicy',
+    origin: 'China',
+    season: 'Summer',
+    calories_per_100g: 39,
+    water_content_percent: 89,
+    vitamins: ['Vitamin C', 'Vitamin A'],
+    minerals: ['Potassium'],
+    average_weight_kg: 0.15,
+    is_seedless_common: false
+  },
+  {
+    code: 'PN',
+    name: 'Pineapple',
+    icon: '🍍',
+    color: 'Yellow',
+    taste: 'Sweet & Tangy',
+    origin: 'South America',
+    season: 'Summer',
+    calories_per_100g: 50,
+    water_content_percent: 86,
+    vitamins: ['Vitamin C', 'Vitamin B6'],
+    minerals: ['Manganese'],
+    average_weight_kg: 1.5,
+    is_seedless_common: true
+  },
+  {
+    code: 'ST',
+    name: 'Strawberry',
+    icon: '🍓',
+    color: 'Red',
+    taste: 'Sweet & Slightly Tart',
+    origin: 'Europe',
+    season: 'Spring - Summer',
+    calories_per_100g: 32,
+    water_content_percent: 91,
+    vitamins: ['Vitamin C', 'Folate'],
+    minerals: ['Manganese'],
+    average_weight_kg: 0.012,
+    is_seedless_common: true
+  },
+  {
+    code: 'PL',
+    name: 'Plum',
+    icon: '🍑',
+    color: 'Purple / Red',
+    taste: 'Sweet & Tart',
+    origin: 'China',
+    season: 'Summer',
+    calories_per_100g: 46,
+    water_content_percent: 87,
+    vitamins: ['Vitamin C', 'Vitamin K'],
+    minerals: ['Potassium'],
+    average_weight_kg: 0.07,
+    is_seedless_common: false
+  },
+  {
+    code: 'GR',
+    name: 'Grapes',
+    icon: '🍇',
+    color: 'Green / Purple',
+    taste: 'Sweet',
+    origin: 'Middle East',
+    season: 'Summer - Early Autumn',
+    calories_per_100g: 69,
+    water_content_percent: 81,
+    vitamins: ['Vitamin C', 'Vitamin K'],
+    minerals: ['Potassium'],
+    average_weight_kg: 0.005,
+    is_seedless_common: true
+  }
+],
+        /* --- soldClothes --------------------------------------------- */
+
+    soldClothes: [
+  {
+    id: 1001,
+    name: 'Men Classic T-Shirt',
+    category: 'Tops',
+    brand: 'Zara',
+    size: 'L',
+    color: 'Black',
+    material: 'Cotton',
+    price: 19.99,
+    discount_percent: 10,
+    final_price: 17.99,
+    sold_date: '2026-05-01',
+    customer_id: 501,
+    in_stock_after_sale: 32,
+    rating: 4.5,
+    is_returned: false
+  },
+  {
+    id: 1002,
+    name: 'Women Summer Dress',
+    category: 'Dresses',
+    brand: 'H&M',
+    size: 'M',
+    color: 'Yellow',
+    material: 'Linen',
+    price: 49.99,
+    discount_percent: 15,
+    final_price: 42.49,
+    sold_date: '2026-05-03',
+    customer_id: 502,
+    in_stock_after_sale: 12,
+    rating: 4.8,
+    is_returned: false
+  }
+],
+        /* --- hospitalDoctors --------------------------------------------- */
+        hospitalDoctors: [
+  {
+    id: 301,
+    full_name: 'Dr. Sarah Johnson',
+    specialization: 'Cardiology',
+    experience_years: 12,
+    degree: 'MD',
+    phone: '+1-202-555-0147',
+    email: 's.johnson@hospital.com',
+    working_hours: '09:00 - 17:00',
+    is_available: 'yes',
+    rating: 4.9,
+    patients_per_day: 25,
+    languages: 'english'
+  },
+  {
+    id: 302,
+    full_name: 'Dr. Ali Rezaei',
+    specialization: 'Neurology',
+    experience_years: 8,
+    degree: 'MD, PhD',
+    phone: '+98-912-123-4567',
+    email: 'a.rezaei@hospital.com',
+    working_hours: '10:00 - 16:00',
+    is_available: 'no',
+    rating: 4.7,
+    patients_per_day: 18,
+    languages: 'Persian'
+  }
+],
+        /* --- restaurantMenu --------------------------------------------- */
+        restaurantMenu: [
+  {
+    id: 201,
+    name: 'Cheeseburger',
+    category: 'Fast Food',
+    price: 8.99,
+    ingredients: ['Beef', 'Cheese', 'Lettuce', 'Tomato'],
+    calories: 550,
+    is_vegetarian: 'no',
+    is_available: 'yes',
+    preparation_time_min: 15,
+    rating: 4.6
+  },
+  {
+    id: 202,
+    name: 'Margherita Pizza',
+    category: 'Italian',
+    price: 11.99,
+    ingredients: ['Tomato', 'Mozzarella', 'Basil'],
+    calories: 700,
+    is_vegetarian: 'yes',
+    is_available: 'yes',
+    preparation_time_min: 20,
+    rating: 4.8
+  }
+],
+        /* --- movies --------------------------------------------- */
+       movies: [
+  {ImageUrl: 'https://picsum.photos/seed/post1/800/400',
+    id: 401,
+    title: 'Inception',
+    genre: 'Sci-Fi',
+    director: 'Christopher Nolan',
+    release_year: 2010,
+    duration_min: 148,
+    rating: 8.8,
+    language: 'English',
+    country: 'USA',
+    is_streaming_available: true
+  },
+  {ImageUrl: 'https://picsum.photos/seed/post1/800/400',
+    id: 402,
+    title: 'Parasite',
+    genre: 'Thriller',
+    director: 'Bong Joon-ho',
+    release_year: 2019,
+    duration_min: 132,
+    rating: 8.6,
+    language: 'Korean',
+    country: 'South Korea',
+    is_streaming_available: true
+  },
+  {
+    id: 403,
+    title: 'Interstellar',
+    genre: 'Sci-Fi',
+    director: 'Christopher Nolan',
+    release_year: 2014,
+    duration_min: 169,
+    rating: 8.6,
+    language: 'English',
+    country: 'USA',
+    is_streaming_available: true
+  },
+  {
+    id: 404,
+    title: 'The Godfather',
+    genre: 'Crime',
+    director: 'Francis Ford Coppola',
+    release_year: 1972,
+    duration_min: 175,
+    rating: 9.2,
+    language: 'English',
+    country: 'USA',
+    is_streaming_available: false
+  },
+  {
+    id: 405,
+    title: 'Spirited Away',
+    genre: 'Animation',
+    director: 'Hayao Miyazaki',
+    release_year: 2001,
+    duration_min: 125,
+    rating: 8.6,
+    language: 'Japanese',
+    country: 'Japan',
+    is_streaming_available: true
+  },
+  {
+    id: 406,
+    title: 'The Dark Knight',
+    genre: 'Action',
+    director: 'Christopher Nolan',
+    release_year: 2008,
+    duration_min: 152,
+    rating: 9.0,
+    language: 'English',
+    country: 'USA',
+    is_streaming_available: true
+  },
+  {
+    id: 407,
+    title: 'Amélie',
+    genre: 'Romance',
+    director: 'Jean-Pierre Jeunet',
+    release_year: 2001,
+    duration_min: 122,
+    rating: 8.3,
+    language: 'French',
+    country: 'France',
+    is_streaming_available: false
+  },
+  {
+    id: 408,
+    title: 'Joker',
+    genre: 'Drama',
+    director: 'Todd Phillips',
+    release_year: 2019,
+    duration_min: 122,
+    rating: 8.4,
+    language: 'English',
+    country: 'USA',
+    is_streaming_available: true
+  },
+  {
+    id: 409,
+    title: 'The Matrix',
+    genre: 'Sci-Fi',
+    director: 'The Wachowskis',
+    release_year: 1999,
+    duration_min: 136,
+    rating: 8.7,
+    language: 'English',
+    country: 'USA',
+    is_streaming_available: true
+  }
+],
+   /* --- rideHistory --------------------------------------------- */
+   rideHistory: [
+  {
+    ride_id: 9001,
+    user_id: 701,
+    driver_name: 'Carlos Martinez',
+    car_model: 'Toyota Prius',
+    start_location: 'Downtown',
+    end_location: 'Airport',
+    distance_km: 12.5,
+    duration_min: 25,
+    fare: 18.75,
+    payment_method: 'Credit Card',
+    ride_date: '2026-05-02',
+    rating: 4.7
+  },
+  {
+    ride_id: 9002,
+    user_id: 702,
+    driver_name: 'Mohammad Ahmadi',
+    car_model: 'Peugeot 206',
+    start_location: 'Mall',
+    end_location: 'Home',
+    distance_km: 5.2,
+    duration_min: 12,
+    fare: 6.40,
+    payment_method: 'Cash',
+    ride_date: '2026-05-04',
+    rating: 4.5
+  }
+],
+   /* --- courses --------------------------------------------- */
+   courses: [
+  {
+    id: 801,
+    title: 'JavaScript Advanced',
+    instructor: 'John Doe',
+    level: 'Advanced',
+    duration_hours: 25,
+    price: 99.99,
+    students_count: 1200,
+    rating: 4.8,
+    language: 'English',
+    is_certificate_available: true
+  },
+  {
+    id: 802,
+    title: 'UI/UX Design Basics',
+    instructor: 'Jane Smith',
+    level: 'Beginner',
+    duration_hours: 15,
+    price: 59.99,
+    students_count: 850,
+    rating: 4.6,
+    language: 'English',
+    is_certificate_available: true
+  }
+],
+  /* --- hotelBookings --------------------------------------------- */
+  hotelBookings: [
+  {
+    booking_id: 5001,
+    guest_name: 'Emma Wilson',
+    hotel_name: 'Grand Palace Hotel',
+    room_type: 'Deluxe',
+    check_in: '2026-06-10',
+    check_out: '2026-06-15',
+    nights: 5,
+    price_per_night: 120,
+    total_price: 600,
+    payment_status: 'Paid',
+    booking_status: 'Confirmed',
+    adults: 2,
+    children: 1
+  },
+  {
+    booking_id: 5002,
+    guest_name: 'Ali Karimi',
+    hotel_name: 'Sea View Resort',
+    room_type: 'Suite',
+    check_in: '2026-07-01',
+    check_out: '2026-07-04',
+    nights: 3,
+    price_per_night: 200,
+    total_price: 600,
+    payment_status: 'Pending',
+    booking_status: 'Reserved',
+    adults: 2,
+    children: 0
+  }
+],
+  /* --- warehouseInventory --------------------------------------------- */
+  warehouseInventory: [
+  {
+    product_id: 3001,
+    name: 'Wireless Mouse',
+    category: 'Electronics',
+    supplier: 'Logitech',
+    quantity_in_stock: 150,
+    reorder_level: 30,
+    unit_price: 15.5,
+    warehouse_location: 'A1-B2',
+    last_restock_date: '2026-04-20',
+    expiry_date: null,
+    is_active: true
+  },
+  {
+    product_id: 3002,
+    name: 'Organic Honey',
+    category: 'Food',
+    supplier: 'NatureFarm',
+    quantity_in_stock: 60,
+    reorder_level: 20,
+    unit_price: 8.75,
+    warehouse_location: 'C3-D1',
+    last_restock_date: '2026-04-10',
+    expiry_date: '2027-01-01',
+    is_active: true
+  }
+],
+  /* --- musicLibrary --------------------------------------------- */
+  musicLibrary: [
+  {
+    track_id: 7001,
+    title: 'Blinding Lights',
+    artist: 'The Weeknd',
+    album: 'After Hours',
+    genre: 'Pop',
+    duration_sec: 200,
+    release_year: 2020,
+    is_favorite: true,
+    play_count: 150,
+    rating: 4.9
+  },
+  {
+    track_id: 7002,
+    title: 'Shape of You',
+    artist: 'Ed Sheeran',
+    album: 'Divide',
+    genre: 'Pop',
+    duration_sec: 233,
+    release_year: 2017,
+    is_favorite: false,
+    play_count: 220,
+    rating: 4.8
+  }
+],
+  /* --- jobApplicants --------------------------------------------- */
+ jobApplicants: [
+  {
+    applicant_id: 2101,
+    full_name: 'Michael Scott',
+    position: 'Sales Manager',
+    experience_years: 10,
+    education: 'MBA',
+    email: 'm.scott@email.com',
+    phone: '+1-555-1234',
+    skills: ['Negotiation', 'Leadership', 'CRM'],
+    application_date: '2026-04-28',
+    status: 'Interview Scheduled'
+  },
+  {
+    applicant_id: 2102,
+    full_name: 'Neda Rahimi',
+    position: 'Frontend Developer',
+    experience_years: 4,
+    education: 'BSc Computer Science',
+    email: 'n.rahimi@email.com',
+    phone: '+98-912-000000',
+    skills: ['HTML', 'CSS', 'JavaScript', 'React'],
+    application_date: '2026-05-02',
+    status: 'Under Review'
+  }
+],
+  /* --- payments --------------------------------------------- */
+payments: [
+  {
+    id: 601,
+    user_name: 'John Smith',
+    amount: 120,
+    method: 'Credit Card',
+    status: 'success',
+    currency: 'USD',
+    payment_date: '2026-05-01'
+  },
+  {
+    id: 602,
+    user_name: 'jasmin dana',
+    amount: 75,
+    method: 'PayPal',
+    status: 'failed',
+    currency: 'USD',
+    payment_date: '2026-05-03'
+  }
+]
   };
 
+  
   /* =========================================================================
    * PATTERN MATCHING
    * =======================================================================*/
