@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <title>فرم اطلاعات مشتری</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f6f7f9;
+            color: #20242a;
+        }
+
+        .page {
+            max-width: 920px;
+            margin: 32px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #dde3ea;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        .hint {
+            margin: 0 0 20px;
+            color: #667085;
+            line-height: 1.5;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 18px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            background: #144a75;
+            color: #fff;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 72px;
+            overflow: auto;
+        }
+
+        .error {
+            color: #b42318;
+            margin-top: 12px;
+            font-weight: 700;
+        }
+
+        .ok {
+            color: #027a48;
+            margin-top: 12px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+        <section class="card">
+            <h1>فرم اطلاعات مشتری</h1>
+
+            <p class="hint">
+                This page renders a BasisCore schema form in
+                <strong>new</strong>
+                mode.
+            </p>
+
+            <basis core="schema" run="atclient" schemaCallback="loadSchema" displayMode="new"
+                button="#save-persian-contact" resultSourceId="form.result" errorResultSourceId="form.error"
+                skin="template2" direction="rtl">
+            </basis>
+
+            <div class="toolbar">
+                <button id="save-persian-contact" type="button">Save</button>
+            </div>
+
+            <div id="status" class="ok"></div>
+            <pre id="resultBox"></pre>
+
+            <basis core="callback" run="atclient" triggers="form.result" method="onSchemaSubmitted">
+            </basis>
+
+            <basis core="callback" run="atclient" triggers="form.error" method="onSchemaValidationFailed">
+            </basis>
+        </section>
+    </main>
+
+    <script>
+        const host = {
+            sources: {}
+        };
+
+        const schemaDefinition = {
+            schemaId: 1170,
+            paramUrl: "/1170",
+            schemaVersion: 1.1,
+            lid: 2,
+            direction: "rtl",
+            sections: [
+                {
+                    sectionId: 1,
+                    title: "اطلاعات اصلی",
+                    gridColumns: 2
+                }
+            ],
+            questions: [
+                {
+                    prpId: 11701,
+                    typeId: 261,
+                    title: "نام مشتری",
+                    multi: false,
+                    sectionId: 1,
+                    help: "Enter نام مشتری for فرم اطلاعات مشتری",
+                    colSpan: 1,
+                    parts: [
+                        {
+                            part: 1,
+                            viewType: "text",
+                            caption: "نام مشتری",
+                            validations: {
+                                required: true
+                            }
+                        }
+                    ]
+                },
+                {
+                    prpId: 11702,
+                    typeId: 262,
+                    title: "نوع درخواست",
+                    multi: false,
+                    sectionId: 1,
+                    help: "Enter نوع درخواست for فرم اطلاعات مشتری",
+                    colSpan: 1,
+                    parts: [
+                        {
+                            part: 1,
+                            viewType: "select",
+                            caption: "نوع درخواست",
+                            validations: {
+                                required: true
+                            },
+                            fixValues: [
+                                {
+                                    value: "1",
+                                    title: "فروش"
+                                },
+                                {
+                                    value: "2",
+                                    title: "پشتیبانی"
+                                },
+                                {
+                                    value: "3",
+                                    title: "همکاری"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    prpId: 11703,
+                    typeId: 263,
+                    title: "توضیحات",
+                    multi: false,
+                    sectionId: 1,
+                    help: "Enter توضیحات for فرم اطلاعات مشتری",
+                    colSpan: 1,
+                    parts: [
+                        {
+                            part: 1,
+                            viewType: "textarea",
+                            caption: "توضیحات",
+                            validations: {}
+                        }
+                    ]
+                }
+            ]
+        };
+
+        window.loadSchema = async function loadSchema(context, schemaUrl) {
+            return schemaDefinition;
+        };
+
+        window.onSchemaSubmitted = function onSchemaSubmitted(args) {
+            const status = document.getElementById("status");
+            const resultBox = document.getElementById("resultBox");
+
+            status.className = "ok";
+            status.textContent = "Schema payload published to resultSourceId.";
+            resultBox.textContent = JSON.stringify(args.source.rows, null, 2);
+        };
+
+        window.onSchemaValidationFailed = function onSchemaValidationFailed(args) {
+            const status = document.getElementById("status");
+            const resultBox = document.getElementById("resultBox");
+
+            status.className = "error";
+            status.textContent = "Validation failed. Check inline field messages.";
+            resultBox.textContent = JSON.stringify(args.source.rows, null, 2);
+        };
+    </script>
+
+    <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+</body>
+
+</html>
