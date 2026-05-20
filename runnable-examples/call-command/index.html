@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Header</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            background: #f7f8fb;
+            color: #1f2937;
+        }
+
+        main,
+        .panel {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .shell {
+            display: grid;
+            gap: 12px;
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 13px;
+        }
+    </style>
+    <script>
+        const host = {
+            "settings":
+            {
+                "default.call.verb": "POST",
+                "connection.web.callcommand": "/fragments/"
+            }
+        };
+    </script>
+
+    <script src="../../runtime/basiscore-2.39.6.min.js"></script>
+</head>
+
+<body>
+    <basis core="call" run="atclient" file="layout/header.html"></basis>
+    <main>
+        <h1>Header Fragment Demo
+        </h1>
+        <p class="muted">The fragment is markup loaded through the configured callcommand connection.</p>
+    </main>
+</body>
+
+</html>
