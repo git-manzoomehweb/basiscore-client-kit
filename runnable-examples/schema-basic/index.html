@@ -4,12 +4,10 @@
 <head>
     <meta charset="utf-8">
     <title>Product Specification</title>
-    <meta name="viewport" content="width=device-width, 
-initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         body {
-            font-family: Arial,
-                sans-serif;
+            font-family: Arial, sans-serif;
             margin: 0;
             background: #f6f7f9;
             color: #20242a;
@@ -26,10 +24,7 @@ initial-scale=1">
             border: 1px solid #dde3ea;
             border-radius: 14px;
             padding: 24px;
-            box-shadow: 0 8px 24px rgba(15,
-                    23,
-                    42,
-                    0.06);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
         }
 
         h1 {
@@ -93,8 +88,7 @@ initial-scale=1">
             <basis core="schema" run="atclient" schemaCallback="loadSchema" displayMode="new"
                 button="#save-product-spec" resultSourceId="form.result" errorResultSourceId="form.error"
                 skin="template2" direction="ltr"></basis>
-            <div class="toolbar">
-                <button id="save-product-spec">Save</button>
+            <div class="toolbar"><button id="save-product-spec">Save</button>
             </div>
             <div id="status" class="ok"></div>
             <pre id="resultBox"></pre>
@@ -102,89 +96,7 @@ initial-scale=1">
             <basis core="callback" run="atclient" triggers="form.error" method="onSchemaValidationFailed"></basis>
         </section>
     </main>
-    <script>const host = { "sources": {} }; const schemaDefinition = {
-            "schemaId": 1161,
-            "paramUrl": "/1161",
-            "schemaVersion": 1.1,
-            "lid": 1,
-            "direction":
-                "ltr",
-            "sections": [{
-                "sectionId": 1,
-                "title":
-                    "Product Info",
-                "gridColumns": 2
-            }],
-            "questions":
-                [{
-                    "prpId": 11611,
-                    "typeId": 261,
-                    "title": "Product Name",
-                    "multi": false,
-                    "sectionId": 1,
-                    "help": "Enter product name for Product Specification",
-                    "colSpan": 1,
-                    "parts": [{
-                        "part": 1,
-                        "viewType": "text",
-                        "caption": "Product Name",
-                        "validations": { "required": true }
-                    }]
-                },
-                {
-                    "prpId": 11612,
-                    "typeId": 262,
-                    "title": "Category",
-                    "multi": false,
-                    "sectionId": 1,
-                    "help": "Enter category for Product Specification",
-                    "colSpan": 1,
-                    "parts": [{
-                        "part": 1,
-                        "viewType": "select",
-                        "caption": "Category",
-                        "validations": { "required": true },
-                        "fixValues": [{
-                            "value": 1,
-                            "title": "Software"
-                        },
-                        {
-                            "value": 2,
-                            "title": "Hardware"
-                        },
-                        {
-                            "value": 3,
-                            "title": "Service"
-                        }]
-                    }]
-                },
-                {
-                    "prpId": 11613,
-                    "typeId": 263,
-                    "title":
-                        "Description",
-                    "multi": false,
-                    "sectionId": 1,
-                    "help": "Enter description for Product Specification",
-                    "colSpan": 1,
-                    "parts": [{
-                        "part": 1,
-                        "viewType":
-                            "textarea",
-                        "caption": "Description",
-                        "validations": {}
-                    }]
-                }]
-        }; async function loadSchema(context,
-            schemaUrl) { return schemaDefinition; } function onSchemaSubmitted(args) {
-                document.getElementById('status').textContent = 'Schema payload published to resultSourceId.'; document.getElementById('resultBox').textContent = JSON.stringify(args.source.rows,
-                    null,
-                    2);
-            } function onSchemaValidationFailed(args) {
-                document.getElementById('status').className = 'error'; document.getElementById('status').textContent = 'Validation failed. Check inline field messages.'; document.getElementById('resultBox').textContent = JSON.stringify(args.source.rows,
-                    null,
-                    2);
-            }</script>
+    <script>const host = { "sources": {} }; const schemaDefinition = { "schemaId": 1161, "paramUrl": "/1161", "schemaVersion": 1.1, "lid": 1, "direction": "ltr", "sections": [{ "sectionId": 1, "title": "Product Info", "gridColumns": 2 }], "questions": [{ "prpId": 11611, "typeId": 261, "title": "Product Name", "multi": false, "sectionId": 1, "help": "Enter product name for Product Specification", "colSpan": 1, "parts": [{ "part": 1, "viewType": "text", "caption": "Product Name", "validations": { "required": true } }] }, { "prpId": 11612, "typeId": 262, "title": "Category", "multi": false, "sectionId": 1, "help": "Enter category for Product Specification", "colSpan": 1, "parts": [{ "part": 1, "viewType": "select", "caption": "Category", "validations": { "required": true }, "fixValues": [{ "value": 1, "title": "Software" }, { "value": 2, "title": "Hardware" }, { "value": 3, "title": "Service" }] }] }, { "prpId": 11613, "typeId": 263, "title": "Description", "multi": false, "sectionId": 1, "help": "Enter description for Product Specification", "colSpan": 1, "parts": [{ "part": 1, "viewType": "textarea", "caption": "Description", "validations": {} }] }] }; async function loadSchema(context, schemaUrl) { return schemaDefinition; } function onSchemaSubmitted(args) { document.getElementById('status').textContent = 'Schema payload published to resultSourceId.'; document.getElementById('resultBox').textContent = JSON.stringify(args.source.rows, null, 2); } function onSchemaValidationFailed(args) { document.getElementById('status').className = 'error'; document.getElementById('status').textContent = 'Validation failed. Check inline field messages.'; document.getElementById('resultBox').textContent = JSON.stringify(args.source.rows, null, 2); }</script>
 
     <script src="../../runtime/basiscore-2.39.6.min.js"></script>
 </body>
