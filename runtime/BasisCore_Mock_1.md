@@ -1,8 +1,9 @@
 # BasisCore Mock Layer — `BasisCore_Mock_1.js`
 
 A single-file mock backend for BasisCore Client v2.39.x. Drop it into any
-training page or local sandbox to make `core="api"`, `core="dbsource"`, and
-plain REST commands work without a real server.
+training page or local sandbox to make `core="api"`, `core="dbsource"`,
+`core="schema"` / `core="schemauploader"`, and plain REST commands work
+without a real server.
 
 **Version:** 1.4.1   **License:** MIT-style — free to use, modify, redistribute.
 
@@ -20,15 +21,16 @@ plain REST commands work without a real server.
 8. [Custom routes](#8-custom-routes)
 9. [Body types supported](#9-body-types-supported)
 10. [Sample datasets](#10-sample-datasets)
-11. [Scenarios, latency, and error simulation](#11-scenarios-latency-and-error-simulation)
-12. [Control panel](#12-control-panel)
-13. [Event logging](#13-event-logging)
-14. [Switching to a real backend](#14-switching-to-a-real-backend)
-15. [Template gotchas — read before writing `<face>`](#15-template-gotchas-read-before-writing-face)
-16. [Troubleshooting](#16-troubleshooting)
-17. [Full API reference](#17-full-api-reference)
-18. [Limitations](#18-limitations)
-19. [Changelog](#19-changelog)
+11. [Schema and SchemaUploader samples](#11-schema-and-schemauploader-samples)
+12. [Scenarios, latency, and error simulation](#12-scenarios-latency-and-error-simulation)
+13. [Control panel](#13-control-panel)
+14. [Event logging](#14-event-logging)
+15. [Switching to a real backend](#15-switching-to-a-real-backend)
+16. [Template gotchas — read before writing `<face>`](#16-template-gotchas-read-before-writing-face)
+17. [Troubleshooting](#17-troubleshooting)
+18. [Full API reference](#18-full-api-reference)
+19. [Limitations](#19-limitations)
+20. [Changelog](#20-changelog)
 
 ---
 
@@ -46,6 +48,8 @@ they're talking to a real backend.
 - Front-end development before a backend exists
 - Reproducing edge cases (empty results, errors, slow networks)
 - Debugging BasisCore template behavior independent of server bugs
+- Running `schema` / `schemauploader` training flows without schema,
+  edit-parameter, answer, or blob-upload backend services
 
 **Don't use it for:**
 
@@ -179,6 +183,8 @@ BasisCoreMock.reset()            // remove all routes, listeners, scenarios
 BasisCoreMock.panel(...)         // mount the floating UI
 BasisCoreMock.unpatch()          // restore original fetch
 BasisCoreMock.state()            // read current state (debugging)
+BasisCoreMock.useSchemaUploaderSamples(opts) // register schema/upload routes
+BasisCoreMock.schemaUploaderState()          // inspect saved answers/uploads
 ```
 
 ---
@@ -429,7 +435,7 @@ BasisCoreMock.route({
   method:     'GET',
   response:   (ctx) => { /* ... */ },
   status:     200,                          // optional, default 200
-  scenario:   'happy-path',                 // optional, see §11
+  scenario:   'happy-path',                 // optional, see §12
   skipChaos:  false,                        // optional, opts out of error injection
   bodyMatch:  /SELECT .+ FROM .../i         // optional, body content match
 });
@@ -566,16 +572,196 @@ const localProducts = BasisCoreMock.samples.products.slice();
 
 ---
 
-## 11. Scenarios, latency, and error simulation
 
-### 11.1. Latency
+## 11. Schema and SchemaUploader samples
+
+`BasisCoreMock.useSchemaUploaderSamples()` registers a complete mock surface
+for training pages that use `core="schema"` together with
+`core="schemauploader"`.
+
+### 11.1. Required loading order
+
+Register these routes before BasisCore loads:
+
+```html
+<script src="./BasisCore_Mock_1.js"></script>
+
+<script>
+  BasisCoreMock.useSchemaUploaderSamples();
+</script>
+
+<script>
+  const host = {
+    settings: {
+      "connection.web.local": window.location.origin
+    },
+    sources: {}
+  };
+</script>
+
+<script src="./basiscore-2.39.6.min.js"></script>
+```
+
+For edit-mode pages, publish `cms.query` before loading BasisCore:
+
+```js
+const host = {
+  settings: {
+    "connection.web.local": window.location.origin
+  },
+  sources: {
+    "cms.query": [
+      { "answerId": "1003" }
+    ]
+  }
+};
+```
+
+### 11.2. Registered schema routes
+
+| Scenario | `schemaUrl` |
+|---|---|
+| Customer Profile | `/schema/customer-profile` |
+| Product Catalog | `/schema/product-catalog` |
+| KYC Documents | `/schema/kyc-documents` |
+| Job Application | `/schema/job-application` |
+
+Each bundled schema includes a file-upload field suitable for the
+two-phase uploader flow.
+
+### 11.3. Registered edit-mode parameter routes
+
+| Scenario | `paramUrl` pattern |
+|---|---|
+| Customer Profile | `/api/customerProfile/params/:id` |
+| Product Catalog | `/api/productCatalog/params/:id` |
+| KYC Documents | `/api/kycDocuments/params/:id` |
+| Job Application | `/api/jobApplication/params/:id` |
+
+The handlers accept `answerId` from the query string and return a
+schema-parameter response for `displayMode="edit"`.
+
+### 11.4. Registered answer and blob routes
+
+JSON-answer endpoints:
+
+```text
+POST /api/schema/customer-profile/answer
+POST /api/catalog/answer
+POST /api/kyc/answer
+POST /api/hr/application/answer
+```
+
+Blob-upload endpoints:
+
+```text
+POST /api/schema/customer-profile/blob
+POST /api/catalog/blob
+POST /api/kyc/blob
+POST /api/hr/application/blob
+```
+
+The JSON-answer endpoint returns:
+
+```json
+{
+  "usedforid": 5001,
+  "ok": true
+}
+```
+
+The counter starts at `5001` by default. Override it when registering:
+
+```js
+BasisCoreMock.useSchemaUploaderSamples({
+  startUsedForId: 9000
+});
+```
+
+The blob endpoint returns upload metadata such as:
+
+```json
+{
+  "ok": true,
+  "usedforid": "5001",
+  "blobid": "21014",
+  "uploadtoken": "token-value",
+  "filename": "passport.jpg"
+}
+```
+
+### 11.5. Two-phase upload flow
+
+```text
+schema publishes one answer source
+→ schemauploader POSTs the JSON answer
+→ the answer endpoint returns usedforid
+→ schemauploader POSTs File values to the blob endpoint
+→ <name>.uploading and <name>.uploaded publish progress
+```
+
+`schemauploader` is not a UI renderer and not a batch uploader. Its
+`datamembername` should point to one answer source, normally the
+`resultSourceId` of the schema command.
+
+### 11.6. Inspecting captured state
+
+After registration, inspect captured answers and uploads with:
+
+```js
+const snapshot = BasisCoreMock.schemaUploaderState();
+
+console.log(snapshot.answers);
+console.log(snapshot.uploads);
+```
+
+The returned object contains deep-cloned arrays:
+
+```js
+{
+  answers: [
+    {
+      usedforid: 5001,
+      url: "/api/kyc/answer",
+      answer: { /* parsed request body */ },
+      at: "2026-06-13T10:00:00.000Z"
+    }
+  ],
+  uploads: [
+    {
+      ok: true,
+      usedforid: "5001",
+      blobid: "21014",
+      uploadtoken: "token-value",
+      filename: "passport.jpg"
+    }
+  ]
+}
+```
+
+### 11.7. Scope and limitations
+
+The helper only covers the four scenarios listed above. Other
+`schemaUrl`, `paramUrl`, answer, or blob paths are not matched
+automatically. Unmatched requests pass through to the real network and
+may produce `404`, `405`, or `Failed to fetch`.
+
+Register the helper once per page load. Calling it repeatedly adds
+duplicate routes and replaces `schemaUploaderState()` with the state
+belonging to the latest registration.
+
+---
+
+## 12. Scenarios, latency, and error simulation
+
+### 12.1. Latency
 
 ```js
 BasisCoreMock.setLatency(800);   // every match waits 800ms
 BasisCoreMock.setLatency(0);     // instant (default)
 ```
 
-### 11.2. Random errors
+### 12.2. Random errors
 
 ```js
 BasisCoreMock.setErrorRate(0.2); // ~20% of calls return 503
@@ -585,7 +771,7 @@ BasisCoreMock.setErrorRate(0);   // disable (default)
 Routes registered with `skipChaos: true` opt out of random failures —
 useful for the auth route in a "10% of calls fail" demo.
 
-### 11.3. Named scenarios
+### 12.3. Named scenarios
 
 Group a set of routes under a label and switch between them:
 
@@ -619,7 +805,7 @@ scenarios at runtime.
 
 ---
 
-## 12. Control panel
+## 13. Control panel
 
 ```js
 BasisCoreMock.panel({
@@ -644,7 +830,7 @@ when not hovered. To omit it entirely, just don't call `panel()`.
 
 ---
 
-## 13. Event logging
+## 14. Event logging
 
 Every intercepted call (matched or not) emits an event:
 
@@ -676,7 +862,7 @@ console-tracing when something doesn't render.
 
 ---
 
-## 14. Switching to a real backend
+## 15. Switching to a real backend
 
 When your real API is ready, the cutover is small:
 
@@ -692,12 +878,12 @@ your HTML don't change at all.
 
 ---
 
-## 15. Template gotchas — read before writing `<face>`
+## 16. Template gotchas — read before writing `<face>`
 
 These two issues are not specific to the mock layer, but they affect
 every BasisCore template, so we document them here.
 
-### 15.1. Wrap face content in `<script type="text/template">`
+### 16.1. Wrap face content in `<script type="text/template">`
 
 BasisCore reads `face.innerHTML` and parses it with a strict XML parser
 (`DOMParser` with `application/xml`). The catch: **browsers normalize
@@ -740,7 +926,7 @@ of these.
 unconditionally for every face/layout. It costs nothing, prevents
 this whole class of bugs, and is the canonical BasisCore pattern.
 
-### 15.2. HTML-escape ampersands in URL fields
+### 16.2. HTML-escape ampersands in URL fields
 
 BasisCore substitutes `@field@` values **verbatim** into the template,
 then parses the result with the XML parser. If you put a URL with raw
@@ -778,7 +964,7 @@ function escapeText(s) {
 }
 ```
 
-### 15.3. `</script>` inside a JS template literal
+### 16.3. `</script>` inside a JS template literal
 
 If your route handler builds HTML using a JS template literal, the
 browser's HTML parser will end the surrounding `<script>` block at the
@@ -812,7 +998,7 @@ terminate the script too.
 
 ---
 
-## 16. Troubleshooting
+## 17. Troubleshooting
 
 ### `Uncaught ReferenceError: BasisCoreMock is not defined`
 
@@ -861,8 +1047,8 @@ which doesn't accept POSTs. Possible causes:
 Your face content has an XML parse error. Either:
 
 1. A void element (`<img>`, `<br>`, etc.) without the `<script type="text/template">`
-   wrapper — see §15.1.
-2. A raw `&` in an attribute value (usually a URL) — see §15.2.
+   wrapper — see §16.1.
+2. A raw `&` in an attribute value (usually a URL) — see §16.2.
 3. A literal `<`, `>`, or `&` in interpolated text content — escape it
    server-side or in your route handler.
 4. A product name or other field with an ASCII `"` that breaks an
@@ -891,6 +1077,51 @@ If the panel is called before `<body>` exists, it waits for
 appear, check that no CSS rule is hiding `#bc-mock-panel` or its
 container.
 
+
+### Schema or edit form returns `404` / `Failed to fetch`
+
+Confirm that the helper runs before BasisCore:
+
+```html
+<script src="./BasisCore_Mock_1.js"></script>
+<script>
+  BasisCoreMock.useSchemaUploaderSamples();
+</script>
+<script>
+  const host = {
+    settings: {
+      "connection.web.local": window.location.origin
+    }
+  };
+</script>
+<script src="./basiscore-2.39.6.min.js"></script>
+```
+
+Also confirm that every `schemaUrl`, `paramUrl`, answer URL, and blob URL
+matches one of the routes in §11.
+
+### `BasisCoreMock.schemaUploaderState is not a function`
+
+This function is installed by `useSchemaUploaderSamples()`:
+
+```js
+BasisCoreMock.useSchemaUploaderSamples();
+console.log(BasisCoreMock.schemaUploaderState());
+```
+
+### JSON answer succeeds but no file upload occurs
+
+Check that:
+
+1. The schema answer contains a browser `File` object.
+2. `schemauploader` has a valid `blob="..."` URL.
+3. The blob URL matches a registered POST route.
+4. The answer response includes `usedforid`.
+5. `datamembername` matches the schema's `resultSourceId`.
+
+A filename, URL, or base64 string is not equivalent to a browser `File`.
+
+
 ### A stale service worker is intercepting requests before the mock
 
 If a previous version of your project registered a service worker, it
@@ -901,7 +1132,7 @@ listed for the current origin, then hard-reload (`Ctrl+Shift+R` /
 
 ---
 
-## 17. Full API reference
+## 18. Full API reference
 
 ### `BasisCoreMock.route(definition)`
 
@@ -939,6 +1170,32 @@ is required.
 Returns `{ sources: [...] }` from an array of `{ tableName, rows, keyField? }`
 objects.
 
+
+### `BasisCoreMock.useSchemaUploaderSamples(opts?)`
+
+Registers the bundled schema documents, edit-parameter routes, JSON-answer
+routes, and blob-upload routes described in §11.
+
+Supported option:
+
+- `startUsedForId` — counter value before the first generated
+  `usedforid`; defaults to `5000`.
+
+Returns `BasisCoreMock` for chaining.
+
+### `BasisCoreMock.schemaUploaderState()`
+
+Available after `useSchemaUploaderSamples()` runs. Returns deep-cloned
+captured data:
+
+```js
+{
+  answers: [...],
+  uploads: [...]
+}
+```
+
+
 ### `BasisCoreMock.scenario(name, fn)` / `useScenario(name)`
 
 Define and switch between named groups of routes. Calling
@@ -962,7 +1219,7 @@ to the real network.
 ### `BasisCoreMock.onEvent(callback)`
 
 Subscribe to intercepted-call events. Returns an unsubscribe function.
-See §13 for the event shape.
+See §14 for the event shape.
 
 ### `BasisCoreMock.clearLog()`
 
@@ -999,7 +1256,7 @@ Current version string, e.g. `'1.4.1'`.
 
 ---
 
-## 18. Limitations
+## 19. Limitations
 
 - **`fetch` only.** Calls made via `XMLHttpRequest`, WebSocket,
   `EventSource`, or `Beacon` are not intercepted.
@@ -1010,6 +1267,9 @@ Current version string, e.g. `'1.4.1'`.
   current tab. Use `localStorage` yourself if you want persistence.
 - **No authentication simulation.** You can mock a 401 with a custom
   route, but there's no built-in token / session machinery.
+- **Fixed schema-helper scope.** `useSchemaUploaderSamples()` only
+  registers Customer Profile, Product Catalog, KYC Documents, and Job
+  Application. Other schema scenarios require custom routes.
 - **Last-write-wins on route conflicts.** If two routes match the same
   request, the most recently registered one wins. Use `bodyMatch` to
   disambiguate routes that share URL+method.
@@ -1019,10 +1279,15 @@ Current version string, e.g. `'1.4.1'`.
 
 ---
 
-## 19. Changelog
+## 20. Changelog
 
 ### 1.4.1 (current)
 
+- Added `useSchemaUploaderSamples(opts)` with bundled schema, edit-params,
+  JSON-answer, and blob-upload routes for Customer Profile, Product
+  Catalog, KYC Documents, and Job Application.
+- Added `schemaUploaderState()` to inspect captured answer and upload
+  metadata after the helper is registered.
 - `readBody` accepts `URLSearchParams` (the body type
   `core="dbsource"` actually sends), `FormData`, plain objects (auto
   JSON), `Blob` / `ArrayBuffer` (skipped), and `Request` instances.
